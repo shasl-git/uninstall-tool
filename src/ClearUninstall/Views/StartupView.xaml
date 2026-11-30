@@ -1,0 +1,98 @@
+<UserControl x:Class="ClearUninstall.Views.StartupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="WrapText" TargetType="TextBlock" BasedOn="{StaticResource GridText}">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="TextTrimming" Value="None"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,6"/>
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="22,18,22,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding Caption}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+            <StackPanel>
+                <TextBlock Text="ЗАПУСК" Style="{StaticResource Kicker}"/>
+                <TextBlock Text="Автозагрузка" Style="{StaticResource PageTitle}"/>
+                <Border Width="48" Height="3" HorizontalAlignment="Left" CornerRadius="2" Margin="0,10,0,0" Background="{StaticResource AccentBrush}"/>
+                <TextBlock Text="Пункты как во вкладке «Автозагрузка приложений» диспетчера задач и задачи планировщика вне папки Windows." Style="{StaticResource PageSubtitle}"/>
+            </StackPanel>
+        </DockPanel>
+
+        <DockPanel Grid.Row="1" Margin="0,16,0,10">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                <Button Content="Обновить" Command="{Binding RefreshCommand}" Style="{StaticResource GhostButton}"/>
+                <Button Content="Выключить" Command="{Binding DisableCommand}" Style="{StaticResource GhostButton}"/>
+                <Button Content="Включить" Command="{Binding EnableCommand}" Style="{StaticResource GhostButton}"/>
+                <Button Content="Удалить" Command="{Binding RemoveCommand}" Style="{StaticResource DangerButton}" Margin="0"/>
+            </StackPanel>
+            <Grid Margin="0,0,12,0">
+                <TextBox x:Name="StartupFilter"
+                         Style="{StaticResource DarkTextBox}"
+                         Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Text="Поиск по имени или команде"
+                           Style="{StaticResource Muted}"
+                           Margin="12,0,0,0"
+                           VerticalAlignment="Center"
+                           IsHitTestVisible="False"
+                           Visibility="{Binding Text, ElementName=StartupFilter, Converter={StaticResource EmptyVis}}"/>
+            </Grid>
+        </DockPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="Все" Command="{Binding ShowAllCommand}" Style="{StaticResource ChipButton}"/>
+            <Button Content="Автозагрузка" Command="{Binding ShowStartupCommand}" Style="{StaticResource ChipButton}"/>
+            <Button Content="Планировщик" Command="{Binding ShowTasksCommand}" Style="{StaticResource ChipButton}"/>
+        </StackPanel>
+
+        <Border Grid.Row="3" Style="{StaticResource Card}">
+            <DataGrid ItemsSource="{Binding Items}" RowHeight="NaN">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="" Width="52">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                          IsEnabled="{Binding Protected, Converter={StaticResource InvBool}}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Тип" Binding="{Binding Kind}" Width="120" IsReadOnly="True" ElementStyle="{StaticResource GridText}"/>
+                    <DataGridTextColumn Header="Имя" Binding="{Binding Name}" Width="2*" MinWidth="160" IsReadOnly="True" ElementStyle="{StaticResource WrapText}"/>
+                    <DataGridTextColumn Header="Состояние" Binding="{Binding Status}" Width="110" IsReadOnly="True" ElementStyle="{StaticResource GridText}"/>
+                    <DataGridTemplateColumn Header="Где" Width="2*" MinWidth="180">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,6">
+                                    <TextBlock Text="{Binding Location}"
+                                               Style="{StaticResource WrapText}"
+                                               Margin="0"
+                                               Visibility="{Binding HasFolder, Converter={StaticResource InvBoolVis}}"/>
+                                    <TextBlock TextWrapping="Wrap" VerticalAlignment="Center"
+                                               Visibility="{Binding HasFolder, Converter={StaticResource BoolVis}}">
+                                        <Hyperlink Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                   CommandParameter="{Binding FolderPath}"
+                                                   Foreground="#F5B042"
+                                                   ToolTip="Открыть папку">
+                                            <Run Text="{Binding FolderPath}"/>
+                                        </Hyperlink>
+                                    </TextBlock>
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Команда" Binding="{Binding Command}" Width="3*" MinWidth="200" IsReadOnly="True" ElementStyle="{StaticResource WrapText}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,15 @@
+# Build
+**/bin/
+**/obj/
+publish/
+dist/
+
+# IDE
+**/.vs/
+**/.idea/
+*.user
+*.suo
+
+# Logs and shortcuts
+*.log
+*.lnk

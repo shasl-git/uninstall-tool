@@ -1,0 +1,107 @@
+<UserControl x:Class="ClearUninstall.Views.FilesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="22,18,22,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="ПРОВОДНИК" Style="{StaticResource Kicker}"/>
+            <TextBlock Text="Файлы" Style="{StaticResource PageTitle}"/>
+            <Border Width="48" Height="3" HorizontalAlignment="Left" CornerRadius="2" Margin="0,10,0,0" Background="{StaticResource AccentBrush}"/>
+            <TextBlock Text="Удаление файлов и поиск их ярлыков в меню Пуск, недавних и списках переходов." Style="{StaticResource PageSubtitle}"/>
+        </StackPanel>
+
+        <DockPanel Grid.Row="1" Margin="0,16,0,10">
+            <Button DockPanel.Dock="Left" Content="Вверх" Command="{Binding UpCommand}" Style="{StaticResource GhostButton}"/>
+            <Button DockPanel.Dock="Right" Content="Открыть" Command="{Binding GoCommand}" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0"/>
+            <Button DockPanel.Dock="Right" Content="Обзор" Command="{Binding BrowseCommand}" Style="{StaticResource GhostButton}" Margin="0"/>
+            <TextBox x:Name="PathBox"
+                     Style="{StaticResource DarkTextBox}"
+                     Text="{Binding CurrentPath, UpdateSourceTrigger=PropertyChanged}"
+                     KeyDown="PathBox_KeyDown"/>
+        </DockPanel>
+
+        <ItemsControl Grid.Row="2" ItemsSource="{Binding Drives}" Margin="0,0,0,4">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Content="{Binding Label}"
+                            Style="{StaticResource ChipButton}"
+                            Command="{Binding DataContext.OpenDriveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding Name}"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <DockPanel Grid.Row="3" Margin="0,4,0,8">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                <Button Content="Обновить" Command="{Binding RefreshListCommand}" Style="{StaticResource GhostButton}"/>
+                <Button Content="Все" Command="{Binding SelectAllCommand}" Style="{StaticResource GhostButton}"/>
+                <Button Content="Снять" Command="{Binding SelectNoneCommand}" Style="{StaticResource GhostButton}"/>
+                <Button Content="Отмена" Command="{Binding CancelCommand}" Style="{StaticResource GhostButton}"
+                        Visibility="{Binding IsBusy, Converter={StaticResource BoolVis}}"/>
+                <Button Content="Следы" Command="{Binding FindTracesCommand}" Style="{StaticResource PrimaryButton}"/>
+                <Button Content="Удалить" Command="{Binding DeleteSelectedCommand}" Style="{StaticResource DangerButton}" Margin="0"/>
+            </StackPanel>
+            <TextBlock Text="Удаление безвозвратное, без корзины" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+        </DockPanel>
+
+        <TextBlock Grid.Row="4" Text="{Binding SelectionSummary}" Style="{StaticResource Muted}" Margin="0,0,0,8"/>
+
+        <Border Grid.Row="5" Style="{StaticResource Card}">
+            <DataGrid x:Name="FilesGrid" ItemsSource="{Binding Entries}" MouseDoubleClick="FilesGrid_MouseDoubleClick">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="" Width="52">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                          IsEnabled="{Binding CanSelect}"
+                                          HorizontalAlignment="Center"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Имя" Binding="{Binding Name}" Width="2*" IsReadOnly="True" ElementStyle="{StaticResource GridText}"/>
+                    <DataGridTextColumn Header="Тип" Binding="{Binding TypeDisplay}" Width="110" IsReadOnly="True" ElementStyle="{StaticResource GridText}"/>
+                    <DataGridTextColumn Header="Размер" Binding="{Binding SizeDisplay}" Width="110" IsReadOnly="True" ElementStyle="{StaticResource GridText}"/>
+                    <DataGridTextColumn Header="Изменён" Binding="{Binding ModifiedDisplay}" Width="140" IsReadOnly="True" ElementStyle="{StaticResource GridText}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <DockPanel Grid.Row="6" Margin="0,12,0,8" Visibility="{Binding HasTraces, Converter={StaticResource BoolVis}}">
+            <Button DockPanel.Dock="Right" Content="Удалить следы" Command="{Binding DeleteTracesCommand}" Style="{StaticResource DangerButton}" Margin="0"/>
+            <TextBlock Text="{Binding TraceCaption}" Style="{StaticResource SectionTitle}"/>
+        </DockPanel>
+
+        <Border Grid.Row="7" Style="{StaticResource Card}" MaxHeight="220"
+                Visibility="{Binding HasTraces, Converter={StaticResource BoolVis}}">
+            <DataGrid ItemsSource="{Binding Traces}">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="" Width="52">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Тип" Binding="{Binding KindDisplay}" Width="110" IsReadOnly="True" ElementStyle="{StaticResource GridText}"/>
+                    <DataGridTextColumn Header="Путь" Binding="{Binding TargetPath}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource GridText}"/>
+                    <DataGridTextColumn Header="Почему" Binding="{Binding Description}" Width="240" IsReadOnly="True" ElementStyle="{StaticResource GridText}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

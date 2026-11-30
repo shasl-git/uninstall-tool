@@ -1,0 +1,196 @@
+<UserControl x:Class="ClearUninstall.Views.AnalyzerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="22,18,22,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="СОСТАВ ПАПКИ" Style="{StaticResource Kicker}"/>
+            <TextBlock Text="Анализ" Style="{StaticResource PageTitle}"/>
+            <Border Width="48" Height="3" HorizontalAlignment="Left" CornerRadius="2" Margin="0,10,0,0" Background="{StaticResource AccentBrush}"/>
+            <TextBlock Text="Смотрит, из чего состоит папка: подпапки, типы файлов и самые тяжёлые файлы." Style="{StaticResource PageSubtitle}"/>
+        </StackPanel>
+
+        <DockPanel Grid.Row="1" Margin="0,16,0,12">
+            <Button DockPanel.Dock="Left" Content="Вверх" Command="{Binding UpCommand}" Style="{StaticResource GhostButton}"/>
+            <Button DockPanel.Dock="Right" Content="Анализировать" Command="{Binding AnalyzeCommand}" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0"/>
+            <Button DockPanel.Dock="Right" Content="Отмена" Command="{Binding CancelCommand}" Style="{StaticResource GhostButton}"
+                    Visibility="{Binding IsBusy, Converter={StaticResource BoolVis}}" Margin="8,0,0,0"/>
+            <Button DockPanel.Dock="Right" Content="Обзор" Command="{Binding BrowseCommand}" Style="{StaticResource GhostButton}" Margin="0"/>
+            <TextBox x:Name="PathBox"
+                     Style="{StaticResource DarkTextBox}"
+                     Text="{Binding FolderPath, UpdateSourceTrigger=PropertyChanged}"
+                     KeyDown="PathBox_KeyDown"/>
+        </DockPanel>
+
+        <DockPanel Grid.Row="2" Margin="0,0,0,8" Visibility="{Binding HasReport, Converter={StaticResource BoolVis}}">
+            <Button DockPanel.Dock="Right" Content="Удалить выбранное" Command="{Binding DeleteSelectedCommand}" Style="{StaticResource DangerButton}" Margin="0"/>
+            <TextBlock Text="Удаление безвозвратное, без корзины" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+        </DockPanel>
+
+        <StackPanel Grid.Row="3" Visibility="{Binding HasReport, Converter={StaticResource BoolVis}}">
+            <UniformGrid Columns="4" Margin="0,0,0,8">
+                <Border Style="{StaticResource StatCard}">
+                    <StackPanel>
+                        <Border Height="4" Background="{StaticResource AccentBrush}" CornerRadius="16,16,0,0"/>
+                        <StackPanel Margin="14,12,14,14">
+                            <TextBlock Text="Размер" Style="{StaticResource Muted}"/>
+                            <TextBlock Text="{Binding TotalSizeDisplay}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource StatCard}">
+                    <StackPanel>
+                        <Border Height="4" Background="#3DDCB0" CornerRadius="16,16,0,0"/>
+                        <StackPanel Margin="14,12,14,14">
+                            <TextBlock Text="Файлы" Style="{StaticResource Muted}"/>
+                            <TextBlock Text="{Binding FileCountDisplay}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource StatCard}">
+                    <StackPanel>
+                        <Border Height="4" Background="#7EB6FF" CornerRadius="16,16,0,0"/>
+                        <StackPanel Margin="14,12,14,14">
+                            <TextBlock Text="Папки" Style="{StaticResource Muted}"/>
+                            <TextBlock Text="{Binding FolderCountDisplay}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource StatCard}" Margin="0">
+                    <StackPanel>
+                        <Border Height="4" Background="#E7A0FF" CornerRadius="16,16,0,0"/>
+                        <StackPanel Margin="14,12,14,14">
+                            <TextBlock Text="Время" Style="{StaticResource Muted}"/>
+                            <TextBlock Text="{Binding ElapsedDisplay}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+            <Border Style="{StaticResource Callout}">
+                <TextBlock Text="{Binding Insight}" TextWrapping="Wrap" FontSize="14"/>
+            </Border>
+            <TextBlock Text="{Binding Notice}" Foreground="#E8C547" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            <TextBlock Text="{Binding ReportPath}" Style="{StaticResource Muted}" Margin="0,0,0,8"/>
+        </StackPanel>
+
+        <TextBlock Grid.Row="4"
+                   Text="Выберите папку и нажмите «Анализировать». Двойной щелчок по папке открывает её состав."
+                   Style="{StaticResource PageSubtitle}"
+                   VerticalAlignment="Center"
+                   HorizontalAlignment="Center"
+                   Visibility="{Binding HasReport, Converter={StaticResource InvBoolVis}}"/>
+
+        <Grid Grid.Row="4" Visibility="{Binding HasReport, Converter={StaticResource BoolVis}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.4*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,10,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Содержимое верхнего уровня" Style="{StaticResource SectionTitle}" Margin="12,10,12,8"/>
+                    <DataGrid x:Name="ChildrenGrid" ItemsSource="{Binding Children}" MouseDoubleClick="ChildrenGrid_MouseDoubleClick">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="" Width="46">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                                  IsEnabled="{Binding CanSelect}"
+                                                  HorizontalAlignment="Center"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Имя" Binding="{Binding Name}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource GridText}"/>
+                            <DataGridTextColumn Header="Размер" Binding="{Binding SizeDisplay}" Width="90" IsReadOnly="True" ElementStyle="{StaticResource GridText}"/>
+                            <DataGridTemplateColumn Header="Доля" Width="150">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ProgressBar Value="{Binding Percent}" Maximum="100" Width="80" Style="{StaticResource ThinBar}"/>
+                                            <TextBlock Text="{Binding PercentDisplay}" Style="{StaticResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Из чего состоит" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+                    <ItemsControl ItemsSource="{Binding Categories}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding PercentDisplay}" Style="{StaticResource Muted}"/>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                    </DockPanel>
+                                    <DockPanel Grid.Row="1" Margin="0,5,0,0">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Style="{StaticResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                        <ProgressBar Value="{Binding Percent}" Maximum="100" Style="{StaticResource ThinBar}" Foreground="{Binding BarBrush}" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="Расширения" Style="{StaticResource SectionTitle}" Margin="0,8,0,10"/>
+                    <ItemsControl ItemsSource="{Binding Extensions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="90"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="110"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                    <ProgressBar Grid.Column="1" Value="{Binding Percent}" Maximum="100" Style="{StaticResource ThinBar}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Detail}" Style="{StaticResource Muted}" VerticalAlignment="Center" TextAlignment="Right"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <Border Grid.Row="5" Height="180" Style="{StaticResource Card}" Margin="0,10,0,0" Visibility="{Binding HasReport, Converter={StaticResource BoolVis}}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Самые большие файлы" Style="{StaticResource SectionTitle}" Margin="12,10,12,8"/>
+                <DataGrid x:Name="FilesGrid" ItemsSource="{Binding LargeFiles}" MouseDoubleClick="FilesGrid_MouseDoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="" Width="46">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                              IsEnabled="{Binding CanSelect}"
+                                              HorizontalAlignment="Center"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Файл" Binding="{Binding Name}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource GridText}"/>
+                        <DataGridTextColumn Header="Где лежит" Binding="{Binding Meta}" Width="1.4*" IsReadOnly="True" ElementStyle="{StaticResource GridText}"/>
+                        <DataGridTextColumn Header="Размер" Binding="{Binding SizeDisplay}" Width="90" IsReadOnly="True" ElementStyle="{StaticResource GridText}"/>
+                        <DataGridTextColumn Header="Доля" Binding="{Binding PercentDisplay}" Width="70" IsReadOnly="True" ElementStyle="{StaticResource GridText}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>
