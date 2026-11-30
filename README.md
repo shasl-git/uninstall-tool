@@ -1,23 +1,19 @@
 # Clear Uninstall
 
-Портативная программа для Windows: список установленных программ, удаление следов, файлов и мусора. Файлы удаляются сразу, в корзину ничего не попадает. Программа не ставит себя в `C:\Program Files`.
+Программа для Windows: список установленных программ, удаление следов, файлов и мусора. Файлы удаляются сразу, в корзину ничего не попадает.
 
-В репозитории только исходники. Готового exe там нет: папка `dist` не хранится в git.
+## Скачать
 
-## Что нужно на другом компьютере
+Готовые файлы лежат в [релизах](https://github.com/shasl-git/uninstall-tool/releases/latest). .NET для них ставить не нужно.
 
-- Windows 10 или 11
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) — нужен только для сборки
+- `ClearUninstall-Setup.msi` — установщик. Запустите его, программа появится в меню Пуск и в списке «Приложения». Ставится в `C:\Program Files\Clear Uninstall`. Удаляется оттуда же, через «Приложения».
+- `ClearUninstall.exe` — без установки. Скачали и запустили. В `Program Files` ничего не копируется.
 
-Проверить, что SDK установлен:
+Чтобы удалять программы из `C:\Program Files`, запускайте Clear Uninstall от имени администратора.
 
-```powershell
-dotnet --version
-```
+## Собрать самому
 
-Должна показаться версия `8.x`. Если команды `dotnet` нет, установите SDK по ссылке выше и откройте новое окно PowerShell.
-
-## Как запустить
+Нужны Windows 10 или 11 и [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
 
 ```powershell
 git clone https://github.com/shasl-git/uninstall-tool.git
@@ -26,14 +22,10 @@ dotnet publish src\ClearUninstall\ClearUninstall.csproj -c Release -r win-x64 --
 .\dist\ClearUninstall.exe
 ```
 
-Сборка один раз создаёт `dist\ClearUninstall.exe`. Этот файл можно запускать без установленного .NET: всё нужное уже внутри. На этом же компьютере дальше достаточно открывать exe, заново собирать не нужно.
-
-Ярлык рядом с exe, по желанию:
+Установщик из исходников:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\Install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\Build-Setup.ps1
 ```
 
-Он появится как `dist\Clear Uninstall.lnk`. За пределы папки проекта ничего не копируется.
-
-Чтобы снести программу из `C:\Program Files` или править общесистемный реестр, запустите `ClearUninstall.exe` от имени администратора.
+Получится `dist\ClearUninstall-Setup.msi`. Компилятор WiX скрипт скачивает в папку `.tools` внутри проекта и в систему его не ставит.

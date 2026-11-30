@@ -1,0 +1,47 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package
+      Name="Clear Uninstall"
+      Manufacturer="Clear Uninstall"
+      Version="1.1.0.0"
+      UpgradeCode="90162edf-f770-4a0b-8a95-95e2841108ce"
+      Language="1049"
+      Codepage="65001"
+      Scope="perMachine">
+
+    <SummaryInformation Description="Удаление программ, следов и файлов без корзины" />
+
+    <MajorUpgrade DowngradeErrorMessage="Уже установлена более новая версия Clear Uninstall." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon.exe" SourceFile="$(var.ExeSource)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.exe" />
+
+    <Feature Id="Main">
+      <ComponentRef Id="AppExe" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Clear Uninstall" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="Clear Uninstall" />
+    </StandardDirectory>
+
+    <Component Id="AppExe" Directory="INSTALLFOLDER" Guid="7c4e1a2b-9f0d-4c3a-8b21-6d5e4f3a2b10">
+      <File Id="ClearUninstallExe" Source="$(var.ExeSource)" KeyPath="yes">
+        <Shortcut
+            Id="ApplicationStartMenuShortcut"
+            Directory="ApplicationProgramsFolder"
+            Name="Clear Uninstall"
+            WorkingDirectory="INSTALLFOLDER"
+            Icon="AppIcon.exe" />
+      </File>
+      <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+      <RemoveFolder Id="RemoveStartMenuFolder" Directory="ApplicationProgramsFolder" On="uninstall" />
+    </Component>
+  </Package>
+</Wix>

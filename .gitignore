@@ -3,6 +3,8 @@
 **/obj/
 publish/
 dist/
+.tools/
+.wix/
 
 # IDE
 **/.vs/
